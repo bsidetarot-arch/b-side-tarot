@@ -1,1278 +1,341 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>B-Side Tarot by Bom | จองคิวดูดวง</title>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>B-Side Tarot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #f6ede1;
+      --bg-soft: #efe3f2;
+      --plum: #795c7d;
+      --plum-dark: #5e4462;
+      --ink: #382b3d;
+      --card: #fcf7f1;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'IBM Plex Sans Thai', sans-serif;
-      background-color: #F8EBD2;
-      color: #493747;
+      margin: 0;
+      background: #e6dcd0;
+      font-family: "Prompt", sans-serif;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
     }
 
-    .font-serif-brand {
-      font-family: 'Fraunces', serif;
-    }
-
-    .btn-brand {
-      background-color: #99899E;
-      color: #FFFCF5;
-      border: 2px solid #493747;
-      box-shadow: 3px 3px 0px #493747;
-    }
-
-    .btn-brand:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .card-brand {
-      background-color: #FFFCF5;
-      border: 2px solid #493747;
-      border-radius: 20px;
-      box-shadow: 4px 4px 0px #493747;
-    }
-
-    .input-brand {
-      background-color: #FFFCF5;
-      border: 2px solid #493747;
-      border-radius: 12px;
-      color: #493747;
-      padding: 10px 14px;
-      font-size: 14px;
+    .app {
       width: 100%;
-      outline: none;
+      max-width: 430px;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 28%, var(--bg-soft) 0%, transparent 56%),
+        var(--bg);
+      position: relative;
+      padding: calc(18px + env(safe-area-inset-top)) 22px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(56, 43, 61, 0.14);
     }
 
-    .input-brand:focus {
-      border-color: #99899E;
-      box-shadow: 0 0 0 2px rgba(153, 137, 158, 0.15);
+    .decor {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      object-fit: contain;
+    }
+    .decor-flower-bl { left: -8px; bottom: 8px; width: 82px; opacity: 0.92; }
+    .decor-flower-br { right: -8px; bottom: 8px; width: 82px; opacity: 0.92; }
+    .decor-moon-tr { top: 76px; right: 18px; width: 42px; opacity: 0.9; }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      min-height: 44px;
+      z-index: 2;
     }
 
-    .hidden {
-      display: none !important;
+    .sound-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.8px solid var(--ink);
+      background: var(--card);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 0 var(--ink);
+      transition: transform 0.12s ease;
+    }
+    .sound-btn:active { transform: translateY(2px); }
+    .sound-btn img { width: 22px; height: 22px; object-fit: contain; }
+
+    .hero-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 1;
+    }
+
+    .logo-img {
+      max-width: 170px;
+      max-height: 76px;
+      object-fit: contain;
+      margin-bottom: -6px;
+    }
+
+    .hero-img {
+      width: 100%;
+      max-width: 365px;
+      max-height: 44dvh;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(56, 43, 61, 0.08));
+    }
+
+    .welcome-box {
+      text-align: center;
+      margin-top: 6px;
+      z-index: 1;
+    }
+
+    h1 {
+      font-family: "Mali", cursive;
+      font-size: clamp(28px, 7.2vw, 34px);
+      line-height: 1.24;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #4d3d53;
+    }
+
+    .actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+      z-index: 2;
+    }
+
+    .btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 20px;
+      border-radius: 999px;
+      border: 1.8px solid var(--ink);
+      font-family: "Prompt", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: translateY(2px); }
+
+    .btn-primary {
+      background: var(--plum);
+      color: #fff;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .btn-primary:hover { background: var(--plum-dark); }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .btn-left { display: flex; align-items: center; gap: 10px; }
+
+    .footer-divider {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #7d6983;
+      font-size: 13px;
+    }
+    .footer-divider::before,
+    .footer-divider::after {
+      content: "";
+      width: 68px;
+      height: 1px;
+      background: #b9a8be;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 26, 40, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20;
+      padding: 12px;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1.8px solid var(--ink);
+      border-radius: 24px;
+      padding: 20px;
+      max-height: 82dvh;
+      overflow-y: auto;
+    }
+    .sheet h2 {
+      font-family: "Mali", cursive;
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+    .pkg-item {
+      border: 1px solid #d7c9dc;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+    .pkg-item strong { display: block; margin-bottom: 4px; }
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
     }
   </style>
 </head>
+<body>
+  <main class="app">
+    <img class="decor decor-moon-tr" data-asset="Asset/photo asset/Moon01.PNG.PNG" alt="" aria-hidden="true" onerror="this.remove()">
+    <img class="decor decor-flower-bl" data-asset="Asset/photo asset/Flower01.PNG.PNG" alt="" aria-hidden="true" onerror="this.remove()">
+    <img class="decor decor-flower-br" data-asset="Asset/photo asset/Flower02.PNG.PNG" alt="" aria-hidden="true" onerror="this.remove()">
 
-<body class="min-h-screen py-8 px-4 flex flex-col items-center">
+    <div class="top-bar">
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="เล่นหรือหยุดเพลง">
+        <img id="soundIcon" data-asset="Asset/photo asset/Play.PNG.png" alt="เล่นเพลง" onerror="this.replaceWith(document.createTextNode('▶'))">
+      </button>
+    </div>
+    <audio id="bgm" loop preload="none"></audio>
 
-  <div class="w-full max-w-md card-brand p-6 mb-8">
-
-    <!-- Header -->
-    <div class="text-center mb-6 border-b-2 border-dashed border-[#493747]/20 pb-4">
-
-      <div class="inline-block bg-[#F4CD61] border border-[#493747] text-[#493747] text-[11px] font-semibold px-3 py-1 rounded-full mb-2">
-        ✨ B-Side Tarot by Bom
-      </div>
-
-      <h1 class="text-2xl font-bold font-serif-brand text-[#493747]">
-        จองคิวดูดวง
-      </h1>
-
-      <p id="user-greeting" class="text-xs text-[#A89BA4] mt-1">
-        กำลังตรวจสอบข้อมูล...
-      </p>
-
-      <!-- Test Mode Indicator -->
-      <div id="test-mode-banner"
-           class="hidden mt-3 p-2 rounded-lg bg-yellow-100 border border-yellow-400 text-yellow-800 text-xs font-bold">
-        🧪 TEST MODE — โหมดทดสอบ ไม่บันทึกข้อมูลลง Bookings
-      </div>
-
+    <div class="hero-wrap">
+      <img class="logo-img" data-asset="Asset/photo asset/LOGO.PNG.PNG" alt="B-Side Tarot Logo" onerror="this.style.display='none'">
+      <img class="hero-img" data-asset="Asset/photo asset/Welcome.PNG.PNG" alt="B-Side Tarot" onerror="this.alt='ไม่พบไฟล์ Asset/photo asset/Welcome.PNG.PNG'">
     </div>
 
+    <section class="welcome-box">
+      <h1>ยินดีต้อนรับสู่<br>B-Side Tarot</h1>
+      <p class="subtitle">มาร่วมค้นหาคำตอบในเส้นทางของคุณ<br>ผ่านไพ่ทาโรต์กันนะครับ ♡</p>
+    </section>
 
-    <!-- Loading State -->
-    <div id="loading" class="text-center py-12 space-y-3">
+    <div class="actions">
+      <a class="btn btn-primary" id="bookingBtn" href="#booking">
+        <span class="btn-left"><span>📅</span><span>สนใจจองคิวดูดวง</span></span>
+        <span>&gt;</span>
+      </a>
 
-      <div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#99899E]"></div>
-
-      <p class="text-sm font-medium text-[#493747]">
-        กำลังเตรียมพื้นที่ส่วนตัวของคุณ...
-      </p>
-
-    </div>
-
-
-    <!-- Error State -->
-    <div id="error-view" class="hidden text-center py-8 space-y-3">
-
-      <div class="text-3xl">⚠️</div>
-
-      <p class="font-bold text-red-600 text-sm" id="error-title">
-        เกิดข้อผิดพลาด
-      </p>
-
-      <p class="text-xs text-gray-600 break-words" id="error-message">
-      </p>
-
-      <button type="button"
-              onclick="location.reload()"
-              class="btn-brand px-6 py-2 rounded-xl text-xs font-bold mt-3">
-        ลองโหลดใหม่อีกครั้ง
+      <button class="btn btn-secondary" id="openPackagesBtn" type="button">
+        <span class="btn-left"><span>📖</span><span>อยากทราบข้อมูลแพ็กเกจเบื้องต้น</span></span>
+        <span>&gt;</span>
       </button>
 
+      <div class="footer-divider" aria-hidden="true">☾</div>
     </div>
+  </main>
 
-
-    <!-- Booking Form -->
-    <form id="booking-form"
-          class="hidden space-y-4"
-          onsubmit="handleFormSubmit(event)">
-
-      <!-- Package -->
-      <div>
-
-        <label class="block text-xs font-semibold text-[#493747] mb-1.5">
-          1. เลือกแพ็กเกจบริการ 🔮
-        </label>
-
-        <select id="package-select"
-                required
-                onchange="onPackageChange()"
-                class="input-brand">
-
-          <option value="">-- กรุณาเลือกแพ็กเกจ --</option>
-
-        </select>
-
+  <div class="sheet-backdrop" id="packagesSheet" role="dialog" aria-modal="true" aria-labelledby="pkgTitle">
+    <div class="sheet">
+      <h2 id="pkgTitle">แพ็กเกจเบื้องต้น</h2>
+      <div class="pkg-item">
+        <strong>ดูแบบพิมพ์ตอบ</strong>
+        1 คำถาม 99 THB · 3 คำถาม 259 THB · 5 คำถาม 399 THB (เพิ่มคำถามได้ตามกติกา)
       </div>
-
-
-      <!-- Package Information -->
-      <div id="package-info"
-           class="hidden bg-[#F8EBD2]/50 border-2 border-[#493747]/30 rounded-xl p-3 text-xs space-y-1">
-
-        <div class="flex justify-between font-bold text-[#493747] gap-2">
-
-          <span id="info-name">-</span>
-
-          <span id="info-price" class="text-[#E98576] whitespace-nowrap">
-            -
-          </span>
-
-        </div>
-
-        <p id="info-desc"
-           class="text-gray-600 text-[11px] leading-relaxed whitespace-pre-line">
-        </p>
-
-        <p id="info-rules"
-           class="text-[10px] text-[#A89BA4] italic mt-1 whitespace-pre-line">
-        </p>
-
+      <div class="pkg-item">
+        <strong>ดูแบบโทรคุยสด</strong>
+        30 นาที 499 THB · 60 นาที 899 THB
       </div>
-
-
-      <!-- Session Date and Time -->
-      <div id="session-datetime-container"
-           class="hidden space-y-4 bg-[#FFFCF5] p-3 border-2 border-dashed border-[#493747]/30 rounded-xl">
-
-        <div>
-
-          <label class="block text-xs font-semibold text-[#493747] mb-1.5">
-            2. เลือกวันที่ต้องการนัดหมาย 🗓️
-          </label>
-
-          <input type="date"
-                 id="booking-date"
-                 onchange="loadAvailableSlots()"
-                 class="input-brand">
-
-        </div>
-
-        <div>
-
-          <label class="block text-xs font-semibold text-[#493747] mb-1.5">
-            3. เลือกช่วงเวลาว่าง ⏰
-          </label>
-
-          <select id="time-slot" class="input-brand">
-
-            <option value="">
-              -- กรุณาเลือกวันที่ก่อน --
-            </option>
-
-          </select>
-
-        </div>
-
+      <div class="pkg-item">
+        <strong>ของแถม</strong>
+        Oracle Guidance Card (การ์ดคำแนะนำ/วอลเปเปอร์)
       </div>
-
-
-      <!-- Birth Information -->
-      <div>
-
-        <label class="block text-xs font-semibold text-[#493747] mb-1.5">
-          ข้อมูลดวง (วันเดือนปีเกิด / เวลาเกิด) 🌟
-        </label>
-
-        <input type="text"
-               id="birth-info"
-               placeholder="เช่น 1 มกราคม 2538 / 08:30 น."
-               required
-               class="input-brand">
-
+      <div class="sheet-actions">
+        <button class="btn btn-secondary" id="closePackagesBtn" type="button">ปิด</button>
+        <a class="btn btn-primary" id="sheetBookingBtn" href="#booking">ไปหน้าจองคิว</a>
       </div>
-
-
-      <!-- Questions -->
-      <div>
-
-        <label class="block text-xs font-semibold text-[#493747] mb-1.5">
-          คำถามของคุณ (ตามจำนวนข้อในแพ็กเกจ) 💌
-        </label>
-
-        <textarea id="questions"
-                  rows="3"
-                  placeholder="ระบุคำถามให้ชัดเจนและตรงประเด็น..."
-                  required
-                  class="input-brand"></textarea>
-
-      </div>
-
-
-      <!-- Bank Information -->
-      <div class="bg-[#F8EBD2] border-2 border-[#493747] rounded-xl p-3 text-xs space-y-1.5">
-
-        <p class="font-bold text-[#493747]">
-          💳 ช่องทางชำระเงิน:
-        </p>
-
-        <p id="bank-info-box"
-           class="text-[#493747] whitespace-pre-line text-[11px] leading-relaxed">
-          -
-        </p>
-
-        <p class="text-[10px] text-[#A89BA4] italic">
-          *(กรุณาโอนเงินตามยอดแพ็กเกจก่อนกดส่งข้อมูลการจอง)*
-        </p>
-
-      </div>
-
-
-      <!-- Submit -->
-      <button type="submit"
-              id="submit-btn"
-              class="w-full btn-brand font-bold py-3 rounded-xl text-sm mt-3">
-
-        ✨ ยืนยันการจองคิว
-
-      </button>
-
-    </form>
-
-
-    <!-- Success View -->
-    <div id="success-view"
-         class="hidden text-center py-8 space-y-4">
-
-      <div class="text-4xl">🎉</div>
-
-      <h2 id="success-title"
-          class="text-lg font-bold font-serif-brand text-[#493747]">
-        ส่งข้อมูลสำเร็จ!
-      </h2>
-
-      <p id="success-message"
-         class="text-xs text-gray-600 leading-relaxed">
-      </p>
-
-      <button id="success-close-btn"
-              type="button"
-              onclick="closeApp()"
-              class="mt-4 px-6 py-2.5 bg-[#99899E] text-[#FFFCF5] font-bold text-xs rounded-xl border-2 border-[#493747]">
-
-        ปิดหน้าต่างนี้
-
-      </button>
-
     </div>
-
   </div>
 
-
   <script>
-
-    // ==========================================
-    // 1. SYSTEM SETTINGS
-    // ==========================================
-
-    const LIFF_ID = "2012646135-bwpExZQb";
-
-    // เปิดด้วย ?mode=test เพื่อเข้าโหมดทดสอบ
-    // โหมดนี้จะไม่บันทึก Booking ลง Google Sheets
-
-    // Injected by Code.gs doGet(e), so Test Mode still works if Apps Script
-    // changes the visible URL during its normal redirect.
-    const IS_TEST_MODE = <?= IS_TEST_MODE ?>;
-
-    let liffProfile = null;
-
-    let packageList = [];
-
-    let bankTH = '';
-
-    let slotRequestId = 0;
-
-    let isSubmitting = false;
-
-
-    // ==========================================
-    // 2. ELEMENT HELPERS
-    // ==========================================
-
-    function getElement(id) {
-      return document.getElementById(id);
-    }
-
-
-    function showLoading(message) {
-
-      getElement('loading').classList.remove('hidden');
-
-      if (message) {
-        getElement('loading').querySelector('p').innerText = message;
-      }
-
-      getElement('error-view').classList.add('hidden');
-
-      getElement('booking-form').classList.add('hidden');
-
-    }
-
-
-    function showError(title, message) {
-
-      getElement('loading').classList.add('hidden');
-
-      getElement('booking-form').classList.add('hidden');
-
-      getElement('error-view').classList.remove('hidden');
-
-      getElement('error-title').innerText = title || 'เกิดข้อผิดพลาด';
-
-      getElement('error-message').innerText = message || 'กรุณาลองใหม่อีกครั้ง';
-
-      console.error(title, message);
-
-    }
-
-
-    function showBookingForm() {
-
-      getElement('loading').classList.add('hidden');
-
-      getElement('error-view').classList.add('hidden');
-
-      getElement('booking-form').classList.remove('hidden');
-
-    }
-
-
-    function getLocalToday() {
-
-      const now = new Date();
-
-      const localDate = new Date(
-        now.getTime() - now.getTimezoneOffset() * 60000
-      );
-
-      return localDate.toISOString().split('T')[0];
-
-    }
-
-
-    function isSessionPackage(pkg) {
-
-      return pkg &&
-        String(pkg.type).toLowerCase() === 'session';
-
-    }
-
-
-    // ==========================================
-    // 3. INITIALIZE APPLICATION
-    // ==========================================
-
-    window.onload = async function() {
-      getElement('booking-date').min = getLocalToday();
-
-      // Test mode is injected by doGet() from the URL query parameter.
-      if (IS_TEST_MODE) {
-        liffProfile = {
-          userId: 'TEST_MODE_ONLY',
-          displayName: 'Chrome Tester'
-        };
-        getElement('user-greeting').innerText =
-          'ยินดีต้อนรับผู้ทดสอบระบบ (Chrome)';
-        getElement('test-mode-banner').classList.remove('hidden');
-        loadPackages();
-        return;
-      }
-
-      showLoading('กำลังตรวจสอบการเชื่อมต่อ LINE...');
-
-      try {
-        if (typeof liff === 'undefined') {
-          throw new Error(
-            'โหลด LINE LIFF SDK ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'
-          );
-        }
-
-        // Run LIFF initialization at the configured Endpoint URL.
-        // Do not provide a custom redirectUri: LIFF will use the Endpoint URL.
-        await runWithTimeout(
-          liff.init({ liffId: LIFF_ID }),
-          25000,
-          'การเริ่มต้น LINE ใช้เวลานานเกินไป'
-        );
-
-        // LIFF Browser has already completed authentication during liff.init().
-        // External browsers must use liff.login() when not logged in.
-        if (!liff.isInClient() && !liff.isLoggedIn()) {
-          liff.login();
-          return;
-        }
-
-        if (!liff.isLoggedIn()) {
-          throw new Error(
-            'ยังไม่ได้รับสถานะเข้าสู่ระบบ กรุณาปิดหน้านี้แล้วเปิดจาก Rich Menu ใน LINE OA อีกครั้ง'
-          );
-        }
-
-        showLoading('กำลังโหลดข้อมูลบัญชี LINE...');
-
-        const profile = await runWithTimeout(
-          liff.getProfile(),
-          15000,
-          'ไม่สามารถโหลด LINE Profile ได้'
-        );
-
-        if (!profile || !profile.userId) {
-          throw new Error(
-            'ไม่สามารถอ่าน LINE User ID ได้ กรุณาตรวจสอบ LIFF Scopes ว่ามี openid และ profile'
-          );
-        }
-
-        liffProfile = {
-          userId: profile.userId,
-          displayName: profile.displayName || 'LINE User'
-        };
-
-        getElement('user-greeting').innerText =
-          `ยินดีต้อนรับคุณ ${liffProfile.displayName} ✨`;
-
-        loadPackages();
-
-      } catch (err) {
-        showError(
-          'ไม่สามารถเริ่มต้นระบบ LINE ได้',
-          err && err.message ? err.message : String(err)
-        );
-      }
-    };
-
-    function runWithTimeout(promise, timeoutMs, message) {
-      let timeoutId;
-      const timeoutPromise = new Promise(function(_, reject) {
-        timeoutId = setTimeout(function() {
-          reject(new Error(message));
-        }, timeoutMs);
-      });
-
-      return Promise.race([promise, timeoutPromise]).finally(function() {
-        clearTimeout(timeoutId);
-      });
-    };
-
-    // ==========================================
-    // 4. LOAD PACKAGES FROM GOOGLE SHEETS
-    // ==========================================
-
-    function loadPackages() {
-
-      showLoading('กำลังโหลดข้อมูลแพ็กเกจ...');
-
-      if (
-        typeof google === 'undefined' ||
-        !google.script ||
-        !google.script.run
-      ) {
-
-        showError(
-          'ไม่สามารถเชื่อมต่อ Google Apps Script',
-          'กรุณาเปิดผ่าน URL ของ Google Apps Script Web App ไม่ใช่เปิดไฟล์ HTML โดยตรง'
-        );
-
-        return;
-
-      }
-
-
-      let requestFinished = false;
-
-
-      // Timeout สำหรับการโหลดแพ็กเกจ
-      const timeoutId = setTimeout(function() {
-
-        if (requestFinished) return;
-
-        requestFinished = true;
-
-        showError(
-          'โหลดข้อมูลใช้เวลานานเกินไป',
-          'กรุณาตรวจสอบ Google Apps Script และลองโหลดหน้าเว็บใหม่'
-        );
-
-      }, 20000);
-
-
-      google.script.run
-
-        .withSuccessHandler(function(res) {
-
-          if (requestFinished) return;
-
-          requestFinished = true;
-
-          clearTimeout(timeoutId);
-
-
-          if (!res || !res.success) {
-
-            showError(
-              'โหลดแพ็กเกจไม่สำเร็จ',
-              res && res.error ? res.error : 'ไม่พบข้อมูลแพ็กเกจ'
-            );
-
-            return;
-
-          }
-
-
-          if (!Array.isArray(res.packages)) {
-
-            showError(
-              'รูปแบบข้อมูลไม่ถูกต้อง',
-              'ข้อมูล Packages ที่ได้รับไม่ใช่รายการแพ็กเกจ'
-            );
-
-            return;
-
-          }
-
-
-          packageList = res.packages;
-
-          bankTH = res.bankTH || 'กรุณาติดต่อแอดมินเพื่อสอบถามช่องทางชำระเงิน';
-
-
-          getElement('bank-info-box').innerText = bankTH;
-
-
-          const select = getElement('package-select');
-
-          select.innerHTML =
-            '<option value="">-- กรุณาเลือกแพ็กเกจ --</option>';
-
-
-          packageList.forEach(function(pkg) {
-
-            const opt = document.createElement('option');
-
-            opt.value = pkg.id;
-
-            opt.textContent =
-              `${pkg.nameTH} (${pkg.priceTHB}.-)`;
-
-            select.appendChild(opt);
-
-          });
-
-
-          if (packageList.length === 0) {
-
-            showError(
-              'ยังไม่มีแพ็กเกจ',
-              'กรุณาเพิ่มข้อมูลแพ็กเกจในแท็บ Packages ก่อน'
-            );
-
-            return;
-
-          }
-
-
-          showBookingForm();
-
-        })
-
-
-        .withFailureHandler(function(err) {
-
-          if (requestFinished) return;
-
-          requestFinished = true;
-
-          clearTimeout(timeoutId);
-
-          showError(
-            'Google Apps Script ทำงานผิดพลาด',
-            err && err.message ? err.message : String(err)
-          );
-
-        })
-
-
-        .getPackages();
-
-    }
-
-
-    // ==========================================
-    // 5. PACKAGE SELECTION
-    // ==========================================
-
-    function onPackageChange() {
-
-      const selectedId = getElement('package-select').value;
-
-      const infoBox = getElement('package-info');
-
-      const sessionContainer =
-        getElement('session-datetime-container');
-
-      const dateInput = getElement('booking-date');
-
-      const slotSelect = getElement('time-slot');
-
-
-      // ยกเลิกคำขอโหลดเวลาเดิม
-      slotRequestId++;
-
-
-      if (!selectedId) {
-
-        infoBox.classList.add('hidden');
-
-        sessionContainer.classList.add('hidden');
-
-        dateInput.required = false;
-
-        slotSelect.required = false;
-
-        dateInput.value = '';
-
-        slotSelect.innerHTML =
-          '<option value="">-- กรุณาเลือกวันที่ก่อน --</option>';
-
-        return;
-
-      }
-
-
-      const pkg = packageList.find(function(p) {
-
-        return String(p.id) === String(selectedId);
-
-      });
-
-
-      if (!pkg) {
-
-        showError(
-          'ไม่พบแพ็กเกจที่เลือก',
-          'กรุณาเลือกแพ็กเกจใหม่อีกครั้ง'
-        );
-
-        return;
-
-      }
-
-
-      // Package Information
-      getElement('info-name').innerText =
-        pkg.nameTH || 'แพ็กเกจดูดวง';
-
-
-      getElement('info-price').innerText =
-        `${pkg.priceTHB} บาท (${pkg.priceUSD} USD)`;
-
-
-      getElement('info-desc').innerText =
-        pkg.descTH || (
-          isSessionPackage(pkg)
-            ? `📞 รูปแบบโทรคุยสด (${pkg.duration} นาที)`
-            : '📝 รูปแบบพิมพ์ตอบ ส่งคำทำนายในแชท'
-        );
-
-
-      getElement('info-rules').innerText =
-        pkg.rulesTH ? `📌 เงื่อนไข: ${pkg.rulesTH}` : '';
-
-
-      infoBox.classList.remove('hidden');
-
-
-      // ========================================
-      // TEXT PACKAGE: Duration = 0
-      // ไม่ต้องเลือกวันที่และเวลา
-      // ========================================
-
-      if (!isSessionPackage(pkg)) {
-
-        sessionContainer.classList.add('hidden');
-
-        dateInput.required = false;
-
-        slotSelect.required = false;
-
-        dateInput.value = '';
-
-        slotSelect.innerHTML =
-          '<option value="">ไม่ต้องเลือกเวลาสำหรับแพ็กเกจนี้</option>';
-
-        return;
-
-      }
-
-
-      // ========================================
-      // SESSION PACKAGE: Duration = 30 / 60
-      // ต้องเลือกวันที่และเวลา
-      // ========================================
-
-      const duration = Number(pkg.duration);
-
-
-      if (![30, 60].includes(duration)) {
-
-        showError(
-          'ข้อมูลระยะเวลา Session ไม่ถูกต้อง',
-          'แพ็กเกจ Session ต้องกำหนด Duration เป็น 30 หรือ 60 นาทีในชีต Packages'
-        );
-
-        return;
-
-      }
-
-
-      sessionContainer.classList.remove('hidden');
-
-      dateInput.required = true;
-
-      slotSelect.required = true;
-
-      dateInput.value = '';
-
-      slotSelect.innerHTML =
-        '<option value="">-- กรุณาเลือกวันที่ก่อน --</option>';
-
-    }
-
-
-    // ==========================================
-    // 6. LOAD AVAILABLE SESSION SLOTS
-    // ==========================================
-
-    function loadAvailableSlots() {
-
-      const dateStr = getElement('booking-date').value;
-
-      const selectedId = getElement('package-select').value;
-
-      const slotSelect = getElement('time-slot');
-
-
-      const pkg = packageList.find(function(p) {
-
-        return String(p.id) === String(selectedId);
-
-      });
-
-
-      // ไม่โหลด Calendar สำหรับ Text
-      if (!pkg || !isSessionPackage(pkg)) {
-
-        return;
-
-      }
-
-
-      const duration = Number(pkg.duration);
-
-
-      if (![30, 60].includes(duration)) {
-
-        slotSelect.innerHTML =
-          '<option value="">Duration ไม่ถูกต้อง</option>';
-
-        return;
-
-      }
-
-
-      if (!dateStr) {
-
-        slotSelect.innerHTML =
-          '<option value="">-- กรุณาเลือกวันที่ก่อน --</option>';
-
-        return;
-
-      }
-
-
-      if (
-        typeof google === 'undefined' ||
-        !google.script ||
-        !google.script.run
-      ) {
-        slotSelect.innerHTML =
-          '<option value="">ไม่สามารถเชื่อมต่อระบบปฏิทินได้</option>';
-        return;
-      }
-
-      // ล้างเวลาที่เลือกไว้ก่อนหน้า
-      slotSelect.innerHTML =
-        '<option value="">กำลังโหลดเวลาว่าง...</option>';
-
-
-      // ใช้ Request ID ป้องกันผลลัพธ์เก่าทับผลลัพธ์ใหม่
-      const currentRequestId = ++slotRequestId;
-
-
-      let requestFinished = false;
-
-
-      const timeoutId = setTimeout(function() {
-
-        if (requestFinished) return;
-
-        requestFinished = true;
-
-        if (currentRequestId !== slotRequestId) return;
-
-        slotSelect.innerHTML =
-          '<option value="">โหลดเวลาว่างไม่สำเร็จ กรุณาลองเลือกวันที่ใหม่</option>';
-
-      }, 20000);
-
-
-      google.script.run
-
-        .withSuccessHandler(function(slots) {
-
-          if (requestFinished) return;
-
-          requestFinished = true;
-
-          clearTimeout(timeoutId);
-
-
-          if (currentRequestId !== slotRequestId) return;
-
-
-          slotSelect.innerHTML = '';
-
-
-          // ตรวจสอบข้อมูลที่ได้รับ
-          if (!Array.isArray(slots)) {
-
-            slotSelect.innerHTML =
-              '<option value="">ข้อมูลเวลาว่างไม่ถูกต้อง</option>';
-
-            return;
-
-          }
-
-
-          // รับเฉพาะเวลาที่เป็น HH:mm
-          const validSlots = slots.filter(function(time) {
-
-            return typeof time === 'string' &&
-              /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
-
-          });
-
-
-          if (validSlots.length === 0) {
-
-            slotSelect.innerHTML =
-              '<option value="">ไม่มีเวลาว่างในวันที่เลือก</option>';
-
-            return;
-
-          }
-
-
-          const placeholder = document.createElement('option');
-
-          placeholder.value = '';
-
-          placeholder.textContent = '-- กรุณาเลือกเวลา --';
-
-          slotSelect.appendChild(placeholder);
-
-
-          validSlots.forEach(function(time) {
-
-            const opt = document.createElement('option');
-
-            opt.value = time;
-
-            opt.textContent = `${time} น.`;
-
-            slotSelect.appendChild(opt);
-
-          });
-
-        })
-
-
-        .withFailureHandler(function(err) {
-
-          if (requestFinished) return;
-
-          requestFinished = true;
-
-          clearTimeout(timeoutId);
-
-
-          if (currentRequestId !== slotRequestId) return;
-
-
-          slotSelect.innerHTML =
-            '<option value="">โหลดเวลาว่างไม่สำเร็จ กรุณาลองใหม่</option>';
-
-          console.error(err);
-
-        })
-
-
-        .getAvailableSlots(dateStr, duration);
-
-    }
-
-
-    // ==========================================
-    // 7. SUBMIT BOOKING
-    // ==========================================
-
-    function handleFormSubmit(e) {
-
-      e.preventDefault();
-
-
-      if (isSubmitting) return;
-
-
-      const selectedId = getElement('package-select').value;
-
-
-      const pkg = packageList.find(function(p) {
-
-        return String(p.id) === String(selectedId);
-
-      });
-
-
-      if (!pkg) {
-
-        alert('กรุณาเลือกแพ็กเกจบริการ');
-
-        return;
-
-      }
-
-
-      const isSession = isSessionPackage(pkg);
-
-
-      // ตรวจสอบวันและเวลาสำหรับ Session
-      if (isSession) {
-
-        if (!getElement('booking-date').value) {
-
-          alert('กรุณาเลือกวันที่นัดหมาย');
-
-          return;
-
-        }
-
-
-        if (!getElement('time-slot').value) {
-
-          alert('กรุณาเลือกเวลานัดหมาย');
-
-          return;
-
-        }
-
-      }
-
-
-      // ตรวจสอบโปรไฟล์จริงใน Production Mode
-      if (!IS_TEST_MODE) {
-
-        if (
-          !liffProfile ||
-          !liffProfile.userId ||
-          liffProfile.userId === 'TEST_MODE_ONLY'
-        ) {
-
-          alert('ไม่พบข้อมูล LINE User กรุณาเข้าสู่ระบบใหม่');
-
-          return;
-
-        }
-
-      }
-
-
-      const submitBtn = getElement('submit-btn');
-
-
-      isSubmitting = true;
-
-      submitBtn.disabled = true;
-
-      submitBtn.innerText = '⏳ กำลังดำเนินการ...';
-
-
-      // Text ไม่ต้องส่งวันที่และเวลานัดหมาย
-      const bookingDate = isSession
-        ? getElement('booking-date').value
-        : '-';
-
-
-      const bookingTime = isSession
-        ? getElement('time-slot').value
-        : '-';
-
-
-      const formData = {
-
-        mode: IS_TEST_MODE ? 'test' : 'production',
-
-        packageId: String(pkg.id),
-
-        userId: IS_TEST_MODE
-          ? 'TEST_MODE_ONLY'
-          : liffProfile.userId,
-
-        displayName: IS_TEST_MODE
-          ? 'Chrome Tester'
-          : liffProfile.displayName,
-
-        packageName: pkg.nameTH,
-
-        packageType: pkg.type,
-
-        date: bookingDate,
-
-        time: bookingTime,
-
-        birthInfo: getElement('birth-info').value.trim(),
-
-        questions: getElement('questions').value.trim(),
-
-        price: `${pkg.priceTHB} บาท`
-
-      };
-
-
-      // ========================================
-      // TEST MODE
-      // ไม่เรียก submitBooking()
-      // ไม่มีการบันทึกลง Google Sheets
-      // ========================================
-
-      if (IS_TEST_MODE) {
-
-        console.log('TEST BOOKING - NOT SAVED', formData);
-
-
-        getElement('booking-form').classList.add('hidden');
-
-        getElement('success-view').classList.remove('hidden');
-
-
-        getElement('success-title').innerText =
-          'ทดสอบการส่งข้อมูลสำเร็จ!';
-
-
-        getElement('success-message').innerText =
-          'นี่คือผลการทดสอบเท่านั้น ข้อมูลนี้ไม่ได้ถูกบันทึกลง Google Sheets และไม่มีการสร้างรายการจองจริงค่ะ';
-
-
-        getElement('success-close-btn').innerText =
-          'กลับไปทดสอบอีกครั้ง';
-
-
-        isSubmitting = false;
-
-        return;
-
-      }
-
-
-      // ========================================
-      // PRODUCTION MODE
-      // บันทึกข้อมูลจริงลง Bookings
-      // ========================================
-
-      if (
-        typeof google === 'undefined' ||
-        !google.script ||
-        !google.script.run
-      ) {
-
-        alert('ไม่สามารถเชื่อมต่อ Google Apps Script ได้');
-
-        isSubmitting = false;
-
-        submitBtn.disabled = false;
-
-        submitBtn.innerText = '✨ ยืนยันการจองคิว';
-
-        return;
-
-      }
-
-
-      google.script.run
-
-        .withSuccessHandler(function(res) {
-
-          if (res && res.success) {
-
-            getElement('booking-form').classList.add('hidden');
-
-            getElement('success-view').classList.remove('hidden');
-
-
-            getElement('success-title').innerText =
-              'ส่งข้อมูลการจองสำเร็จ!';
-
-
-            getElement('success-message').innerText =
-              'ระบบบันทึกข้อมูลของคุณเรียบร้อยแล้วค่ะ กรุณาส่งสลิปโอนเงินทางแชท LINE นี้ เพื่อให้แอดมินตรวจสอบได้เลยนะคะ ✨';
-
-
-            getElement('success-close-btn').innerText =
-              'ปิดหน้าต่างนี้';
-
-          } else {
-
-            alert(
-              'เกิดข้อผิดพลาด: ' +
-              (res && res.error ? res.error : 'ไม่สามารถบันทึกข้อมูลได้')
-            );
-
-            isSubmitting = false;
-
-            submitBtn.disabled = false;
-
-            submitBtn.innerText = '✨ ยืนยันการจองคิว';
-
-          }
-
-        })
-
-
-        .withFailureHandler(function(err) {
-
-          alert(
-            'บันทึกข้อมูลไม่สำเร็จ: ' +
-            (err && err.message ? err.message : String(err))
-          );
-
-
-          isSubmitting = false;
-
-          submitBtn.disabled = false;
-
-          submitBtn.innerText = '✨ ยืนยันการจองคิว';
-
-          console.error(err);
-
-        })
-
-
-        .submitBooking(formData);
-
-    }
-
-
-    // ==========================================
-    // 8. CLOSE / RETURN
-    // ==========================================
-
-    window.addEventListener('unhandledrejection', function(event) {
-      console.error('Unhandled promise rejection:', event.reason);
+    const BOOKING_URL = "#booking";
+    const PLAY_ICON = "Asset/photo asset/Play.PNG.png";
+    const PAUSE_ICON = "Asset/photo asset/Pause.PNG.png";
+    const SONG_SRC = "Asset/song asset/GymnopédieNo.1.mp3";
+
+    const encodePath = (p) => encodeURI(p);
+
+    document.querySelectorAll("[data-asset]").forEach((el) => {
+      el.src = encodePath(el.dataset.asset);
     });
 
-    window.addEventListener('error', function(event) {
-      console.error('Frontend error:', event.message);
+    document.getElementById("bookingBtn").href = BOOKING_URL;
+    document.getElementById("sheetBookingBtn").href = BOOKING_URL;
+
+    const sheet = document.getElementById("packagesSheet");
+    document.getElementById("openPackagesBtn").addEventListener("click", () => sheet.classList.add("open"));
+    document.getElementById("closePackagesBtn").addEventListener("click", () => sheet.classList.remove("open"));
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) sheet.classList.remove("open");
     });
 
-    function closeApp() {
+    const soundBtn = document.getElementById("soundBtn");
+    const soundIcon = document.getElementById("soundIcon");
+    const bgm = document.getElementById("bgm");
+    bgm.src = encodePath(SONG_SRC);
+    bgm.volume = 0.25;
 
-      if (IS_TEST_MODE) {
-
-        getElement('success-view').classList.add('hidden');
-
-        getElement('booking-form').classList.remove('hidden');
-
-        getElement('booking-form').reset();
-
-        getElement('package-info').classList.add('hidden');
-
-        getElement('session-datetime-container').classList.add('hidden');
-
-        getElement('booking-date').required = false;
-
-        getElement('time-slot').required = false;
-
-        getElement('time-slot').innerHTML =
-          '<option value="">-- กรุณาเลือกวันที่ก่อน --</option>';
-
-        getElement('submit-btn').disabled = false;
-
-        getElement('submit-btn').innerText =
-          '✨ ยืนยันการจองคิว';
-
-        isSubmitting = false;
-
-        return;
-
-      }
-
-
-      if (typeof liff !== 'undefined' && liff.isInClient()) {
-
-        liff.closeWindow();
-
+    let isPlaying = false;
+    soundBtn.addEventListener("click", async () => {
+      if (!isPlaying) {
+        try {
+          await bgm.play();
+          isPlaying = true;
+          if (soundIcon) {
+            soundIcon.src = encodePath(PAUSE_ICON);
+            soundIcon.alt = "หยุดเพลง";
+          }
+        } catch {
+          // ไฟล์เสียงอาจยังโหลดไม่ได้หรือถูกบล็อก
+        }
       } else {
-
-        getElement('success-message').innerText +=
-          ' สามารถปิดแท็บเบราว์เซอร์นี้ได้';
-
+        bgm.pause();
+        isPlaying = false;
+        if (soundIcon) {
+          soundIcon.src = encodePath(PLAY_ICON);
+          soundIcon.alt = "เล่นเพลง";
+        }
       }
-
-    }
-
+    });
   </script>
-
 </body>
 </html>
