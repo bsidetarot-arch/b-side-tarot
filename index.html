@@ -68,18 +68,22 @@
     .sound-btn {
       width: 44px;
       height: 44px;
-      border-radius: 50%;
-      border: 1.8px solid var(--ink);
-      background: var(--card);
+      border: none;
+      background: transparent;
+      box-shadow: none;
       display: grid;
       place-items: center;
       cursor: pointer;
       padding: 0;
-      box-shadow: 0 2px 0 var(--ink);
       transition: transform 0.12s ease;
     }
-    .sound-btn:active { transform: translateY(2px); }
-    .sound-btn img { width: 22px; height: 22px; object-fit: contain; }
+    .sound-btn:active { transform: scale(0.94); }
+    .sound-btn img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
 
     .hero-wrap {
       width: 100%;
