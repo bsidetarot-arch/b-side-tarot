@@ -41,8 +41,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      overflow: hidden;
+      justify-content: flex-start;
+      gap: 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
       box-shadow: 0 18px 48px rgba(56, 43, 61, 0.14);
     }
 
@@ -51,10 +53,10 @@
       pointer-events: none;
       z-index: 0;
       object-fit: contain;
+      mix-blend-mode: multiply;
     }
-    .decor-flower-bl { left: -8px; bottom: 8px; width: 82px; opacity: 0.92; }
-    .decor-flower-br { right: -8px; bottom: 8px; width: 82px; opacity: 0.92; }
-    .decor-moon-tr { top: 76px; right: 18px; width: 42px; opacity: 0.9; }
+    .decor-flower-bl { left: -10px; bottom: -4px; width: 68px; }
+    .decor-flower-br { right: -10px; bottom: -4px; width: 68px; }
 
     .top-bar {
       width: 100%;
@@ -95,23 +97,24 @@
     }
 
     .logo-img {
-      max-width: 170px;
-      max-height: 76px;
+      max-width: 150px;
+      max-height: 70px;
       object-fit: contain;
-      margin-bottom: -6px;
+      mix-blend-mode: multiply;
     }
 
     .hero-img {
       width: 100%;
-      max-width: 365px;
-      max-height: 44dvh;
+      max-width: 350px;
+      max-height: 39dvh;
       object-fit: contain;
-      filter: drop-shadow(0 8px 18px rgba(56, 43, 61, 0.08));
+      border-radius: 22px;
+      mix-blend-mode: multiply;
     }
 
     .welcome-box {
       text-align: center;
-      margin-top: 6px;
+      margin-top: 2px;
       z-index: 1;
     }
 
@@ -119,14 +122,14 @@
       font-family: "Mali", cursive;
       font-size: clamp(28px, 7.2vw, 34px);
       line-height: 1.24;
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-weight: 700;
     }
 
     .subtitle {
       margin: 0;
       font-size: 15px;
-      line-height: 1.6;
+      line-height: 1.55;
       color: #4d3d53;
     }
 
@@ -135,7 +138,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-top: 18px;
+      margin-top: 10px;
       z-index: 2;
     }
 
@@ -173,7 +176,7 @@
     .btn-left { display: flex; align-items: center; gap: 10px; }
 
     .footer-divider {
-      margin-top: 16px;
+      margin-top: 10px;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -232,7 +235,6 @@
 </head>
 <body>
   <main class="app">
-    <img class="decor decor-moon-tr" data-asset="Asset/photo asset/Moon01.PNG.PNG" alt="" aria-hidden="true" onerror="this.remove()">
     <img class="decor decor-flower-bl" data-asset="Asset/photo asset/Flower01.PNG.PNG" alt="" aria-hidden="true" onerror="this.remove()">
     <img class="decor decor-flower-br" data-asset="Asset/photo asset/Flower02.PNG.PNG" alt="" aria-hidden="true" onerror="this.remove()">
 
@@ -241,7 +243,7 @@
         <img id="soundIcon" data-asset="Asset/photo asset/Play.PNG.png" alt="เล่นเพลง" onerror="this.replaceWith(document.createTextNode('▶'))">
       </button>
     </div>
-    <audio id="bgm" loop preload="none"></audio>
+    <audio id="bgm" loop preload="auto"></audio>
 
     <div class="hero-wrap">
       <img class="logo-img" data-asset="Asset/photo asset/LOGO.PNG.PNG" alt="B-Side Tarot Logo" onerror="this.style.display='none'">
@@ -319,26 +321,65 @@
     bgm.volume = 0.25;
 
     let isPlaying = false;
-    soundBtn.addEventListener("click", async () => {
-      if (!isPlaying) {
-        try {
-          await bgm.play();
-          isPlaying = true;
-          if (soundIcon) {
-            soundIcon.src = encodePath(PAUSE_ICON);
-            soundIcon.alt = "หยุดเพลง";
-          }
-        } catch {
-          // ไฟล์เสียงอาจยังโหลดไม่ได้หรือถูกบล็อก
-        }
-      } else {
-        bgm.pause();
+    let userPaused = false;
+    let unlockBound = false;
+
+    function syncIcon() {
+      if (!soundIcon) return;
+      soundIcon.src = encodePath(isPlaying ? PAUSE_ICON : PLAY_ICON);
+      soundIcon.alt = isPlaying ? "หยุดเพลง" : "เล่นเพลง";
+    }
+
+    async function startBgm() {
+      try {
+        await bgm.play();
+        isPlaying = true;
+        userPaused = false;
+        syncIcon();
+        return true;
+      } catch {
         isPlaying = false;
-        if (soundIcon) {
-          soundIcon.src = encodePath(PLAY_ICON);
-          soundIcon.alt = "เล่นเพลง";
-        }
+        syncIcon();
+        return false;
       }
+    }
+
+    function pauseBgm() {
+      bgm.pause();
+      isPlaying = false;
+      userPaused = true;
+      syncIcon();
+    }
+
+    function bindFirstInteractionUnlock() {
+      if (unlockBound) return;
+      unlockBound = true;
+      const unlock = async () => {
+        if (!userPaused && !isPlaying) {
+          await startBgm();
+        }
+        window.removeEventListener("pointerdown", unlock);
+        window.removeEventListener("touchstart", unlock);
+      };
+      window.addEventListener("pointerdown", unlock, { passive: true });
+      window.addEventListener("touchstart", unlock, { passive: true });
+    }
+
+    soundBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (isPlaying) {
+        pauseBgm();
+      } else {
+        await startBgm();
+      }
+    });
+
+    bgm.addEventListener("play", () => { isPlaying = true; syncIcon(); });
+    bgm.addEventListener("pause", () => { isPlaying = false; syncIcon(); });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const ok = await startBgm();
+      if (!ok) bindFirstInteractionUnlock();
     });
   </script>
 </body>
