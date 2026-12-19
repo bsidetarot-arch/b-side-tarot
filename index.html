@@ -247,7 +247,7 @@
 
     <div class="hero-wrap">
       <img class="logo-img" data-asset="Asset/photo asset/LOGO.PNG.PNG" alt="B-Side Tarot Logo" onerror="this.style.display='none'">
-      <img class="hero-img" data-asset="Asset/photo asset/Welcome.PNG.PNG" alt="B-Side Tarot" onerror="this.alt='ไม่พบไฟล์ Asset/photo asset/Welcome.PNG.PNG'">
+      <img class="hero-img" data-asset="Asset/photo asset/Welcome.PNG.png" alt="B-Side Tarot" onerror="this.alt='ไม่พบไฟล์ Asset/photo asset/Welcome.PNG.png'">
     </div>
 
     <section class="welcome-box">
@@ -294,14 +294,15 @@
 
   <script>
     const BOOKING_URL = "#booking";
+    const ASSET_VERSION = "2"; // เปลี่ยนเลขนี้ทุกครั้งที่ทับไฟล์รูปเดิมด้วยชื่อเดิม
     const PLAY_ICON = "Asset/photo asset/Play.PNG.png";
     const PAUSE_ICON = "Asset/photo asset/Pause.PNG.png";
     const SONG_SRC = "Asset/song asset/GymnopédieNo.1.mp3";
 
-    const encodePath = (p) => encodeURI(p);
+    const buildAssetUrl = (p) => `${encodeURI(p)}?v=${encodeURIComponent(ASSET_VERSION)}`;
 
     document.querySelectorAll("[data-asset]").forEach((el) => {
-      el.src = encodePath(el.dataset.asset);
+      el.src = buildAssetUrl(el.dataset.asset);
     });
 
     document.getElementById("bookingBtn").href = BOOKING_URL;
@@ -317,70 +318,5 @@
     const soundBtn = document.getElementById("soundBtn");
     const soundIcon = document.getElementById("soundIcon");
     const bgm = document.getElementById("bgm");
-    bgm.src = encodePath(SONG_SRC);
-    bgm.volume = 0.25;
-
-    let isPlaying = false;
-    let userPaused = false;
-    let unlockBound = false;
-
-    function syncIcon() {
-      if (!soundIcon) return;
-      soundIcon.src = encodePath(isPlaying ? PAUSE_ICON : PLAY_ICON);
-      soundIcon.alt = isPlaying ? "หยุดเพลง" : "เล่นเพลง";
-    }
-
-    async function startBgm() {
-      try {
-        await bgm.play();
-        isPlaying = true;
-        userPaused = false;
-        syncIcon();
-        return true;
-      } catch {
-        isPlaying = false;
-        syncIcon();
-        return false;
-      }
-    }
-
-    function pauseBgm() {
-      bgm.pause();
-      isPlaying = false;
-      userPaused = true;
-      syncIcon();
-    }
-
-    function bindFirstInteractionUnlock() {
-      if (unlockBound) return;
-      unlockBound = true;
-      const unlock = async () => {
-        if (!userPaused && !isPlaying) {
-          await startBgm();
-        }
-        window.removeEventListener("pointerdown", unlock);
-        window.removeEventListener("touchstart", unlock);
-      };
-      window.addEventListener("pointerdown", unlock, { passive: true });
-      window.addEventListener("touchstart", unlock, { passive: true });
-    }
-
-    soundBtn.addEventListener("click", async (e) => {
-      e.stopPropagation();
-      if (isPlaying) {
-        pauseBgm();
-      } else {
-        await startBgm();
-      }
-    });
-
-    bgm.addEventListener("play", () => { isPlaying = true; syncIcon(); });
-    bgm.addEventListener("pause", () => { isPlaying = false; syncIcon(); });
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      const ok = await startBgm();
-      if (!ok) bindFirstInteractionUnlock();
-    });
-  </script>
-</body>
-</html>
+    bgm.src = encodeURI(SONG_SRC);
+    bgm.volume = 0
